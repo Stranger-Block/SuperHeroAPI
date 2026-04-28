@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using SuperHeroAPI.Dtos;
 using SuperHeroAPI.Models;
 using SuperHeroAPI.Services;
 
@@ -9,57 +10,83 @@ namespace SuperHeroAPI.Controllers
     public class SuperHeroController : ControllerBase
     {
         private readonly ISuperHeroService _service;
-        public SuperHeroController(ISuperHeroService superHeroService)
+        public SuperHeroController(ISuperHeroService service)
         {
-            _service = superHeroService;
+            _service = service;
         }
 
         [HttpGet]
         public async Task<ActionResult<List<SuperHero>>> GetSuperHeroes()
         {
-            var responce = _service.GetSuperHeroes();
-            return Ok(responce);
+            var response = await _service.GetSuperHeroesAsync();
+
+            if (response == null)
+                NotFoundResponse("SuperHero not found");
+
+            return Ok(response);
         }
 
-        [HttpGet("{id}")]
-        public async Task<ActionResult<SuperHero>> GetSuperHeroById(int id)
+        [HttpGet("{id:guid}")]
+        public async Task<ActionResult<SuperHero>> GetSuperHeroById(Guid id)
         {
-            var responce = _service.GetSuperHeroById(id);
+            var response = await _service.GetSuperHeroByIdAsync(id);
 
-            if (responce == null)
-                return NotFound("SuperHero not found");
+            if (response == null)
+                NotFoundResponse("SuperHeros not found");
 
-            return Ok(responce);
+            return Ok(response);
         }
 
         [HttpPost]
-        public async Task<ActionResult<List<SuperHero>>> AddSuperHero([FromBody] SuperHero newSuperHero)
+        public async Task<ActionResult<SuperHero>> AddSuperHero(CreateSuperHeroDto newSuperHero)
         {
-            var responce = _service.AddSuperHero(newSuperHero);
+            var hero = new SuperHero
+            {
+                FirstName = newSuperHero.FirstName,
+                LastName = newSuperHero.LastName,
+                Place = newSuperHero.Place
+            };
 
-            return Ok(responce);
+            var createdHero = await _service.AddSuperHeroAsync(hero);
+
+            return CreatedAtAction(
+                nameof(GetSuperHeroById),
+                new { id = createdHero.Id },
+                createdHero);
         }
 
-        [HttpPut("{id}")]
-        public async Task<ActionResult<SuperHero>> UpdateSuperHero(int id, [FromBody] SuperHero newHero)
+        [HttpPut("{id:guid}")]
+        public async Task<ActionResult<SuperHero>> UpdateSuperHero(Guid id, UpdateSuperHeroDto newHero)
         {
-            var responce = _service.UpdateSuperHero(id, newHero);
-            
-            if (responce== null)
-                return NotFound("SuperHero not found");
+            var hero = new SuperHero
+            {
+                FirstName = newHero.FirstName,
+                LastName = newHero.LastName,
+                Place = newHero.Place
+            };
 
-            return Ok(responce);
+            var response = await _service.UpdateSuperHeroAsync(id, hero);
+
+            if (response == null)
+                NotFoundResponse("SuperHero not found");
+
+            return Ok(response);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteSuperHero(int id)
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> DeleteSuperHero(Guid id)
         {
-            var responce = _service.DeleteSuperHero(id);
+            var response = await _service.DeleteSuperHeroAsync(id);
 
-            if (!responce)
-                return NotFound("SuperHero not found");
+            if (!response)
+                NotFoundResponse("SuperHero not found");
 
             return NoContent();
+        }
+
+        private IActionResult NotFoundResponse(string final_message)
+        {
+            return NotFound(new { message = final_message });
         }
     }
 }

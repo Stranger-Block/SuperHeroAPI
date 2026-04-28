@@ -5,10 +5,10 @@ namespace SuperHeroAPI.Services
 {
     public interface ISuperHeroService
     {
-        List<SuperHero> GetSuperHeroes();
-        SuperHero? GetSuperHeroById(int id);
-        SuperHero AddSuperHero(SuperHero newSuperHero);
-        SuperHero? UpdateSuperHero(int id, SuperHero newHero);
-        bool DeleteSuperHero(int id);
+        Task<List<SuperHero>> GetSuperHeroesAsync();
+        Task<SuperHero?> GetSuperHeroByIdAsync(Guid id);
+        Task<SuperHero> AddSuperHeroAsync(SuperHero newSuperHero);
+        Task<SuperHero?> UpdateSuperHeroAsync(Guid id, SuperHero updatedHero);
+        Task<bool> DeleteSuperHeroAsync(Guid id);
     }
 }
